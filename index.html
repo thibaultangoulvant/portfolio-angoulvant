@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Thibault Angoulvant</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2a; --deep: #1a2f45; --ocean: #1b4f72; --sky: #2e86ab;
+    --foam: #a8dadc; --sand: #f4f1eb; --white: #fafaf8; --accent: #e8c547;
+    --text: #1a1a1a; --muted: #6b7280; --border: rgba(255,255,255,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--white); color: var(--text); overflow-x: hidden; }
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--navy); display: flex; align-items: center; justify-content: space-between;
+    padding: 0 3rem; height: 64px; border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 0.1em; color: var(--white); cursor: pointer; }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.6); text-decoration: none; cursor: pointer; transition: color 0.2s; font-weight: 500; padding-bottom: 4px; border-bottom: 2px solid transparent; }
+  .nav-links a:hover, .nav-links a.active { color: var(--white); border-bottom-color: var(--accent); }
+
+  .hero { min-height: 100vh; background: var(--navy); display: grid; grid-template-columns: 1fr 1fr; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 50%, rgba(46,134,171,0.2) 0%, transparent 60%); pointer-events: none; }
+  .hero-grid-overlay { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 60px 60px; }
+  .hero-left { display: flex; flex-direction: column; justify-content: center; padding: 8rem 4rem 4rem 6rem; position: relative; z-index: 2; }
+  .hero-tag { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.5rem; font-weight: 500; }
+  .hero-name { font-family: 'Bebas Neue', sans-serif; font-size: clamp(4rem, 8vw, 7rem); line-height: 0.9; color: var(--white); margin-bottom: 1rem; }
+  .hero-name span { color: var(--foam); display: block; }
+  .hero-subtitle { font-family: 'DM Serif Display', serif; font-style: italic; font-size: 1.2rem; color: rgba(255,255,255,0.5); margin-bottom: 2rem; line-height: 1.5; }
+  .hero-bio { color: rgba(255,255,255,0.7); line-height: 1.8; font-size: 0.95rem; max-width: 420px; margin-bottom: 2.5rem; font-weight: 300; }
+  .btn { display: inline-block; padding: 0.85rem 2.2rem; background: var(--accent); color: var(--navy); font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 600; cursor: pointer; border: none; transition: transform 0.2s, box-shadow 0.2s; font-family: 'DM Sans', sans-serif; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,197,71,0.4); }
+  .btn-outline { background: transparent; color: var(--navy); border: 1.5px solid var(--navy); }
+  .btn-outline:hover { background: var(--navy); color: var(--white); box-shadow: none; }
+  .hero-right { position: relative; z-index: 2; overflow: hidden; }
+  .hero-right img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; }
+  .hero-right-overlay { position: absolute; inset: 0; background: linear-gradient(to right, var(--navy) 0%, transparent 40%); }
+
+  .page-header { background: var(--navy); padding: 7rem 6rem 4rem; position: relative; overflow: hidden; min-height: 260px; }
+  .page-header-bg { position: absolute; inset: 0; }
+  .page-header-bg img { width: 100%; height: 100%; object-fit: cover; opacity: 0.2; }
+  .page-header-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--navy) 50%, transparent); }
+  .page-header > *:not(.page-header-bg) { position: relative; z-index: 1; }
+  .page-header::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; z-index: 2; background: linear-gradient(90deg, transparent, var(--sky), transparent); }
+  .page-header-tag { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.8rem; }
+  .page-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 6vw, 5rem); color: var(--white); letter-spacing: 0.02em; }
+  .page-header p { color: rgba(255,255,255,0.5); font-size: 1rem; max-width: 600px; margin-top: 1rem; line-height: 1.7; font-weight: 300; }
+
+  .content { padding: 5rem 6rem; max-width: 1200px; }
+  .section-label { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
+  .section-title { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--navy); margin-bottom: 2rem; }
+  hr.fancy { border: none; border-top: 1px solid #e5e0d8; margin: 3rem 0; }
+
+  .skills-block { background: var(--sand); padding: 3rem; margin: 2rem 0; border-left: 4px solid var(--sky); }
+  .skills-block h2 { font-family: 'DM Serif Display', serif; font-size: 1.6rem; margin-bottom: 1rem; color: var(--navy); }
+  .skills-block p { color: #444; line-height: 1.9; font-size: 0.95rem; }
+  .skills-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+  .tag { background: var(--navy); color: var(--foam); padding: 0.35rem 0.9rem; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .tag-light { background: rgba(255,255,255,0.08); color: var(--foam); padding: 0.3rem 0.8rem; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 3rem; }
+  .photo-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 2rem 0; }
+  .photo-2col img { width: 100%; height: 280px; object-fit: cover; display: block; }
+  .photo-3col { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; }
+  .photo-3col img { width: 100%; height: 220px; object-fit: cover; display: block; }
+
+  .info-card { border: 1px solid #e5e0d8; padding: 2.2rem; position: relative; overflow: hidden; }
+  .info-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--sky), var(--foam)); }
+  .info-card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 0.08em; color: var(--navy); margin-bottom: 1rem; }
+  .info-card p { color: #555; font-size: 0.9rem; line-height: 1.8; font-weight: 300; }
+  .link-btn { display: inline-block; margin-top: 1.2rem; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sky); cursor: pointer; font-weight: 500; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+
+  .project-hero { background: var(--deep); margin-bottom: 3rem; position: relative; overflow: hidden; min-height: 200px; }
+  .project-hero-img { position: absolute; inset: 0; }
+  .project-hero-img img { width: 100%; height: 100%; object-fit: cover; opacity: 0.25; }
+  .project-hero-content { padding: 3rem; position: relative; z-index: 1; }
+  .project-hero h2 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.06em; color: var(--white); margin-bottom: 0.8rem; }
+  .project-hero p { color: rgba(255,255,255,0.6); line-height: 1.7; font-size: 0.9rem; max-width: 600px; }
+  .project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; margin: 2rem 0; }
+  .project-card { background: var(--sand); cursor: pointer; transition: background 0.2s; border-bottom: 3px solid transparent; overflow: hidden; }
+  .project-card:hover { background: #ede9e0; border-bottom-color: var(--sky); }
+  .project-card img { width: 100%; height: 200px; object-fit: cover; display: block; }
+  .project-card-body { padding: 1.5rem; }
+  .card-num { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: rgba(0,0,0,0.08); line-height: 1; margin-bottom: 0.3rem; }
+  .project-card h3 { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--navy); margin-bottom: 0.5rem; }
+  .project-card p { color: #666; font-size: 0.85rem; line-height: 1.7; font-weight: 300; }
+  .read-more { display: inline-block; margin-top: 0.8rem; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sky); font-weight: 500; }
+
+  .timeline { position: relative; padding-left: 2px; }
+  .timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--sky), transparent); }
+  .timeline-item { padding: 0 0 3rem 3rem; position: relative; }
+  .timeline-item::before { content: ''; position: absolute; left: -6px; top: 6px; width: 14px; height: 14px; background: var(--sky); border-radius: 50%; border: 2px solid var(--white); }
+  .timeline-date { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--sky); margin-bottom: 0.6rem; font-weight: 500; }
+  .timeline-item h3 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; color: var(--navy); margin-bottom: 0.3rem; }
+  .timeline-item .company { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1rem; }
+  .timeline-item p { color: #555; font-size: 0.9rem; line-height: 1.8; font-weight: 300; }
+  .emploi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; margin-top: 3rem; }
+  .emploi-card { background: var(--navy); overflow: hidden; }
+  .emploi-card img { width: 100%; height: 200px; object-fit: cover; display: block; }
+  .emploi-card-body { padding: 2rem; }
+  .emploi-card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 0.06em; color: var(--foam); margin-bottom: 0.8rem; }
+  .emploi-card p { color: rgba(255,255,255,0.6); font-size: 0.88rem; line-height: 1.7; font-weight: 300; }
+
+  .interest-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 3rem 0; }
+  .interest-block { position: relative; overflow: hidden; }
+  .interest-block img { width: 100%; height: 420px; object-fit: cover; display: block; filter: brightness(0.35); }
+  .interest-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 2.5rem; }
+  .interest-num { font-family: 'Bebas Neue', sans-serif; font-size: 5rem; color: rgba(255,255,255,0.1); line-height: 1; }
+  .interest-overlay h2 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.06em; color: var(--white); margin-bottom: 0.5rem; }
+  .interest-divider { width: 40px; height: 3px; background: var(--accent); margin: 0.8rem 0; }
+  .interest-overlay p { color: rgba(255,255,255,0.7); font-size: 0.88rem; line-height: 1.7; font-weight: 300; }
+
+  .contact-block { background: var(--navy); padding: 3rem; display: grid; grid-template-columns: 1fr 2fr; gap: 3rem; align-items: center; margin-top: 4rem; }
+  .contact-block a { color: var(--foam); text-decoration: none; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 4px; transition: color 0.2s; }
+  .contact-block a:hover { color: var(--accent); }
+
+  /* SUB-PAGES */
+  .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sky); cursor: pointer; font-weight: 500; text-decoration: none; margin-bottom: 2rem; transition: color 0.2s; border: none; background: none; font-family: 'DM Sans', sans-serif; }
+  .back-btn:hover { color: var(--accent); }
+  .detail-content { max-width: 750px; }
+  .detail-content h2 { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--navy); margin-bottom: 1.5rem; }
+  .detail-content h3 { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--navy); margin: 2rem 0 1rem; }
+  .detail-content p { color: #555; font-size: 0.93rem; line-height: 1.9; font-weight: 300; margin-bottom: 1.2rem; }
+  .detail-content img { width: 100%; max-width: 600px; height: auto; display: block; margin: 1.5rem 0; }
+  .detail-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 2rem 0; max-width: 600px; }
+  .detail-photos img { width: 100%; height: 220px; object-fit: cover; }
+
+  footer { background: var(--navy); color: rgba(255,255,255,0.4); padding: 2rem 6rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); font-size: 0.78rem; letter-spacing: 0.06em; }
+  footer .footer-links { display: flex; gap: 1.5rem; }
+  footer a { color: rgba(255,255,255,0.4); text-decoration: none; transition: color 0.2s; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 1rem; }
+    .nav-links { gap: 0.7rem; }
+    .nav-links a { font-size: 0.62rem; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 6rem 1.5rem 2rem; }
+    .hero-right { height: 280px; }
+    .page-header { padding: 5rem 1.5rem 2.5rem; }
+    .content { padding: 2.5rem 1.5rem; }
+    .two-col, .project-grid, .emploi-grid, .interest-split, .photo-2col, .contact-block { grid-template-columns: 1fr; }
+    .photo-3col { grid-template-columns: 1fr 1fr; }
+    footer { flex-direction: column; gap: 1rem; padding: 1.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" onclick="showPage('accueil')">T<span>.</span>ANGOULVANT</div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('accueil')" id="nav-accueil" class="active">Accueil</a></li>
+    <li><a onclick="showPage('iut')" id="nav-iut">L'IUT</a></li>
+    <li><a onclick="showPage('projets')" id="nav-projets">Mes Projets</a></li>
+    <li><a onclick="showPage('stages')" id="nav-stages">Stages &amp; Emplois</a></li>
+    <li><a onclick="showPage('interets')" id="nav-interets">Centres d'Intérêts</a></li>
+  </ul>
+</nav>
+
+<!-- ACCUEIL -->
+<div class="page active" id="page-accueil">
+  <section class="hero">
+    <div class="hero-grid-overlay"></div>
+    <div class="hero-left">
+      <p class="hero-tag">Portfolio · BUT GMP · IUT de Brest</p>
+      <h1 class="hero-name">Thibault<span>Angoulvant</span></h1>
+      <p class="hero-subtitle">Étudiant ingénieur · Passionné de nautisme</p>
+      <p class="hero-bio">20 ans, actuellement en 2ème année de BUT Génie Mécanique et Productique à l'IUT de Brest. Mon objectif : intégrer une école d'ingénieur dans les domaines de la conception mécanique, des matériaux composites et de la Course au Large.</p>
+      <button class="btn" onclick="showPage('projets')">Voir mes projets →</button>
+    </div>
+    <div class="hero-right">
+      <img src="images/hero-voile.jpg" alt="Thibault en voile">
+      <div class="hero-right-overlay"></div>
+    </div>
+  </section>
+
+  <section style="padding:5rem 6rem;background:var(--sand);display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;">
+    <div>
+      <p class="section-label">Qui suis-je ?</p>
+      <h2 class="section-title">Futur ingénieur,<br>passionné de nautisme et structures composites</h2>
+    </div>
+    <div style="color:#555;line-height:1.9;font-size:0.95rem;font-weight:300;">
+      <p style="margin-bottom:1.2rem">Les voiliers et leur architecture constituent l'une de mes principales passions. Depuis mon plus jeune âge, je pratique la voile sur différents supports : voiliers habitables, bateaux de course au large, dériveurs et catamarans. Cette expérience variée et cette passion m'ont permis de développer une vision globale du fonctionnement et des contraintes des comportements aérodynamique et hydrodynamique des structures.</p>
+      <p>Très intéressé par le développement des technologies lié aux structures composites, j'aime particulièrement faire le lien entre la théorie et la pratique. Je souhaite orienter mon futur parcours d'ingénieur vers des projets en lien avec la conception mécanique ainsi que les structures composite et leur comportement.</p>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;">
+        <button class="btn" style="font-size:0.72rem;padding:0.65rem 1.4rem;" onclick="showPage('projets')">Mes projets</button>
+        <button class="btn btn-outline" style="font-size:0.72rem;padding:0.65rem 1.4rem;" onclick="showPage('stages')">Stages &amp; Emplois</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="photo-3col">
+    <img src="images/voile-action.jpg" alt="Voile action">
+    <img src="images/trib-am.jpg" alt="Travail composite">
+    <img src="images/class40-mer.jpg" alt="Class40 en mer">
+  </div>
+
+  <footer>
+    <span>© 2025 Thibault Angoulvant</span>
+    <div class="footer-links">
+      <a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a>
+      <a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a>
+      <a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a>
+    </div>
+  </footer>
+</div>
+
+<!-- IUT -->
+<div class="page" id="page-iut">
+  <div class="page-header">
+    <div class="page-header-bg">
+      <img src="images/iut-cover.jpg" alt="IUT GMP Brest">
+    </div>
+    <p class="page-header-tag">Formation universitaire</p>
+    <h1>L'IUT GMP</h1>
+    <p>Génie Mécanique et Productique — IUT de Brest. Une formation qui associe conception, fabrication et industrialisation de produits mécaniques.</p>
+  </div>
+
+  <div class="content">
+    <div class="skills-block">
+      <h2>Les compétences acquises</h2>
+      <p>Au cours de la formation, j'acquiers des compétences en conception mécanique à travers la CAO et la modélisation 3D. J'apprends également à analyser et dimensionner des pièces mécaniques afin de répondre à des contraintes techniques précises. La formation aborde les différents procédés de fabrication : usinage, impression 3D et étude des matériaux (aciers et composites). Elle comprend aussi la mécanique statique et dynamique, résistance des matériaux  ainsi que la productique, l'organisation industrielle et des compétences transversales comme le travail en équipe et la gestion de projets.</p>
+      <div class="skills-tags">
+        <span class="tag">CAO / Modélisation 3D</span><span class="tag">Usinage</span><span class="tag">Impression 3D</span>
+        <span class="tag">Matériaux composites</span><span class="tag">Résistance des matériaux</span>
+        <span class="tag">Statique &amp; Dynamique</span><span class="tag">Gestion de projet</span><span class="tag">Infusion sous vide</span>
+      </div>
+    </div>
+
+    <div class="photo-2col">
+      <img src="images/carbon_edited.jpg" alt="Travail composite IUT">
+      <img src="images/iut-aerienne.jpg" alt="IUT Brest vue aérienne">
+    </div>
+
+    <hr class="fancy">
+    <p class="section-label">Projets</p>
+    <h2 class="section-title">Les Projets à l'IUT</h2>
+    <p style="color:#555;line-height:1.8;max-width:700px;font-size:0.95rem;font-weight:300;margin-bottom:1.5rem;">Au cours de ma formation, je participe à plusieurs projets techniques, personels ou lié à la formation, qui me permettent de mettre en pratique les connaissances acquises. Les projets occupent une place centrale — environ la moitié du temps y est consacrée à partir de la 2ème année.</p>
+    <button class="btn" onclick="showPage('projets')">Voir mes projets →</button>
+
+    <hr class="fancy">
+    <div class="two-col">
+      <div class="info-card">
+        <h3>Poursuites d'études</h3>
+        <p>Après l'IUT GMP, plusieurs poursuites d'études sont possibles : intégrer des écoles d'ingénieurs par admissions sur dossier ou concours, poursuivre en licence professionnelle, ou se spécialiser dans des domaines tels que la conception, la production, les matériaux ou l'industrialisation.</p>
+      </div>
+      <div class="info-card">
+        <h3>Débouchés &amp; Terrain</h3>
+        <p>Les stages et périodes d'apprentissage permettent d'acquérir une expérience facilitant l'insertion professionnelle dans les secteurs nautique, aéronautique, automobile et énergétique.</p>
+        <a class="link-btn" onclick="showPage('stages')">→ Voir mes stages &amp; emplois</a>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <span>© 2025 Thibault Angoulvant</span>
+    <div class="footer-links">
+      <a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a>
+      <a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a>
+      <a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a>
+    </div>
+  </footer>
+</div>
+
+<!-- PROJETS -->
+<div class="page" id="page-projets">
+  <div class="page-header">
+    <div class="page-header-bg">
+      <img src="images/foil-projet.jpg" alt="Projet foil">
+    </div>
+    <p class="page-header-tag">Réalisations techniques</p>
+    <h1>Mes Projets</h1>
+    <p>Projets personnels et académiques menés depuis le début du BUT GMP — alliant compétences techniques et passion pour le nautisme.</p>
+  </div>
+
+  <div class="content">
+    <div class="project-hero">
+      <div class="project-hero-img"><img src="images/cata-peinture.jpg" alt="Catamaran"></div>
+      <div class="project-hero-content">
+        <h2>Rénovation d'un catamaran de sport</h2>
+        <p>Ce projet avait pour but de remettre en état un catamaran de sport des années 90 : modification des étraves, fabrication des cages de safrans, remplacement des safrans et installation d'un mât en carbone.</p>
+      </div>
+    </div>
+
+    <p class="section-label">Étapes du projet catamaran</p>
+    <div class="project-grid">
+      <div class="project-card">
+        <img src="images/etrave-cao.jpg" alt="Étraves catamaran">
+        <div class="project-card-body">
+          <div class="card-num">01</div>
+          <h3>Les Étraves</h3>
+          <p>Modification et refonte des étraves pour améliorer les performances hydrodynamiques et le passage dans les vagues.</p>
+          <span class="read-more" onclick="showPage('detail-etraves')">En savoir plus →</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <img src="images/cata-mat.jpg" alt="Mât catamaran">
+        <div class="project-card-body">
+          <div class="card-num">02</div>
+          <h3>Le Mât</h3>
+          <p>Installation d'un mât en carbone, léger et rigide, permettant un gain de poids significatif et une meilleure rigidité en torsion.</p>
+          <span class="read-more" onclick="showPage('detail-mat')">En savoir plus →</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <img src="images/foil-projet.jpg" alt="Cages safran">
+        <div class="project-card-body">
+          <div class="card-num">03</div>
+          <h3>Les Cages de Safran</h3>
+          <p>Fabrication complète des cages de safran en matériaux composites, pièces structurelles essentielles pour la gouverne du catamaran.</p>
+          <span class="read-more" onclick="showPage('detail-cages')">En savoir plus →</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <img src="images/cata-peinture.jpg" alt="Peinture catamaran">
+        <div class="project-card-body">
+          <div class="card-num">04</div>
+          <h3>La Peinture</h3>
+          <p>Finition et peinture des coques et éléments structurels pour protéger les surfaces et donner une nouvelle vie au catamaran.</p>
+          <span class="read-more" onclick="showPage('detail-peinture')">En savoir plus →</span>
+        </div>
+      </div>
+    </div>
+
+    <hr class="fancy">
+    <p class="section-label">Projets IUT</p>
+    <h2 class="section-title">Projets académiques</h2>
+    <p style="color:#555;line-height:1.8;max-width:650px;font-size:0.9rem;font-weight:300;margin-bottom:2.5rem;">Deux projets IUT se sont particulièrement démarqués, directement en lien avec le domaine nautique.</p>
+
+    <div class="project-grid">
+      <div class="project-card">
+        <img src="images/skimboard.jpg" alt="Foil GONG TRAIL XXL">
+        <div class="project-card-body">
+          <div class="card-num">05</div>
+          <h3>Aile avant type GONG TRAIL XXL</h3>
+          <p>Projet BUT 2 — Groupe de 12 pour la réalisation d'un kit de dockstart complet (foil + planche). En binôme, fabrication de l'aile avant en composite.</p>
+          <span class="read-more" onclick="showPage('detail-foil')">En savoir plus →</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <img src="images/trib-am.jpg" alt="Skimboard infusion sous vide">
+        <div class="project-card-body">
+          <div class="card-num">06</div>
+          <h3>Planche de Skimboard</h3>
+          <p>TP de 1ère année BUT GMP — Fabrication d'une planche de skimboard par stratification par infusion sous vide. Maîtrise des composites.</p>
+          <span class="read-more" onclick="showPage('detail-skimboard')">En savoir plus →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <span>© 2025 Thibault Angoulvant</span>
+    <div class="footer-links">
+      <a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a>
+      <a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a>
+      <a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a>
+    </div>
+  </footer>
+</div>
+
+<!-- STAGES -->
+<div class="page" id="page-stages">
+  <div class="page-header">
+    <div class="page-header-bg">
+      <img src="images/class40-quai.jpg" alt="Class40 chantier">
+    </div>
+    <p class="page-header-tag">Expériences professionnelles</p>
+    <h1>Stages &amp; Emplois</h1>
+    <p>Les stages permettent de s'initier aux métiers dans des conditions réelles d'entreprise, tout en développant des compétences techniques, professionnelles et relationnelles.</p>
+  </div>
+
+  <div class="content">
+    <p class="section-label">Stages</p>
+    <h2 class="section-title">Expériences en entreprise</h2>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-date">Avr. – Juin 2026</div>
+        <h3>Stage BUT GMP 2 — Bureau d'études</h3>
+        <div class="company">Den-Ran — <a href="https://www.den-ran.com/" target="_blank" style="color:var(--sky)">den-ran.com</a></div>
+        <p>Stage en bureau d'étude, du 13 avril au 19 juin 2026.</p>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-date">Jan. – Fév. 2025 · 3 semaines</div>
+        <h3>Stage BUT GMP 1 — Opérateur Composite</h3>
+        <div class="company">Chantier Naval CG Marine</div>
+        <p>Premier pas dans l'environnement d'un chantier naval et première expérience dans le domaine des matériaux composites. Fabrication de la casquette d'un Open 50 en structure sandwich verre-époxy par infusion sous vide. Procédés maîtrisés : stratification au contact et infusion sous vide. Ce stage m'a également permis de développer le travail en équipe, la coordination et la communication.</p>
+        <img src="images/stage-composite.jpg" alt="Stage composite CG Marine" style="width:100%;max-width:500px;height:240px;object-fit:cover;margin-top:1.5rem;display:block;">
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-date">Expériences diverses</div>
+        <h3>Course au Large — Class40</h3>
+        <div class="company">Sabrosa Competition / Forty Concept Sailing</div>
+        <p>Interventions sur des bateaux de Course au Large (Class40) : convoyages, manutentions, préparation de mâtage, démâtage, installations de voiles. Premier pied dans le monde de la Course au Large, domaine dans lequel je souhaite évoluer professionnellement.</p>
+        <div class="photo-2col" style="margin-top:1.5rem;max-width:600px;">
+          <img src="images/class40-quai.jpg" alt="Class40 à quai">
+          <img src="images/class40-mer.jpg" alt="Class40 en mer">
+        </div>
+      </div>
+    </div>
+
+    <hr class="fancy">
+    <p class="section-label">Emplois saisonniers</p>
+    <h2 class="section-title">Expériences parallèles</h2>
+
+    <div class="emploi-grid">
+      <div class="emploi-card">
+        <img src="images/voile-action.jpg" alt="Moniteur voile">
+        <div class="emploi-card-body">
+          <h3>Moniteur de Voile</h3>
+          <p style="color:var(--foam);font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.8rem;">Brise et Voiles · Damgan, Morbihan</p>
+          <p>Depuis cinq saisons estivales. Débuté aide-moniteur, formation CQP IV Initiateur Voile, puis moniteur depuis deux saisons. Responsabilités liées à la prise en charge et la sécurité de groupes.</p>
+        </div>
+      </div>
+      <div class="emploi-card" style="background:var(--deep);">
+        <div class="emploi-card-body">
+          <h3>Compétences transversales</h3>
+          <div class="skills-tags" style="margin-top:0.8rem;">
+            <span class="tag-light">Travail en équipe</span>
+            <span class="tag-light">Responsabilité</span>
+            <span class="tag-light">Autonomie</span>
+            <span class="tag-light">Pédagogie</span>
+            <span class="tag-light">Sécurité</span>
+            <span class="tag-light">Adaptation</span>
+          </div>
+          <p style="color:rgba(255,255,255,0.5);font-size:0.82rem;line-height:1.7;margin-top:1.5rem;">Les emplois saisonniers permettent d'acquérir des compétences variées, humaines comme techniques, tout en contribuant au financement de projets personnels.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <span>© 2025 Thibault Angoulvant</span>
+    <div class="footer-links">
+      <a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a>
+      <a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a>
+      <a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a>
+    </div>
+  </footer>
+</div>
+
+<!-- INTÉRÊTS -->
+<div class="page" id="page-interets">
+  <div class="page-header">
+    <div class="page-header-bg">
+      <img src="images/hero-voile.jpg" alt="Voile coucher de soleil">
+    </div>
+    <p class="page-header-tag">Vie &amp; passions</p>
+    <h1>Centres d'Intérêts</h1>
+    <p>Deux passions qui structurent ma vie en dehors des études et qui nourrissent mes ambitions professionnelles.</p>
+  </div>
+
+  <div class="content">
+    <div class="interest-split">
+      <div class="interest-block">
+        <img src="images/hero-voile.jpg" alt="La voile">
+        <div class="interest-overlay">
+          <div class="interest-num">01</div>
+          <h2>La Voile</h2>
+          <div class="interest-divider"></div>
+          <p>Je navigue depuis l'enfance sur dériveurs, catamarans, voiliers habitables et bateaux de Course au Large. La Course au Large m'attire pour ses défis techniques et humains — c'est le domaine dans lequel je souhaite exercer professionnellement.</p>
+          <button class="btn" style="margin-top:1rem;font-size:0.72rem;padding:0.65rem 1.3rem;" onclick="showPage('detail-voile')">En savoir plus →</button>
+        </div>
+      </div>
+      <div class="interest-block">
+        <img src="images/basket.jpg" alt="Le basketball">
+        <div class="interest-overlay">
+          <div class="interest-num">02</div>
+          <h2>Le Basketball</h2>
+          <div class="interest-divider"></div>
+          <p>10 ans de pratique en compétition, actuellement en pré-nationale. Ce sport m'a appris la rigueur, le collectif et la persévérance — des qualités que je transpose dans mon approche des projets techniques.</p>
+          <button class="btn" style="margin-top:1rem;font-size:0.72rem;padding:0.65rem 1.3rem;" onclick="showPage('detail-basket')">En savoir plus →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-block">
+      <div>
+        <p style="font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem">Contact</p>
+        <h2 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--white);letter-spacing:0.06em;">Me retrouver</h2>
+      </div>
+      <div style="display:flex;gap:2rem;flex-wrap:wrap;">
+        <a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn →</a>
+        <a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram →</a>
+        <a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook →</a>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <span>© 2025 Thibault Angoulvant</span>
+    <div class="footer-links">
+      <a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a>
+      <a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a>
+      <a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ══ DETAIL: ÉTRAVES ══ -->
+<div class="page" id="page-detail-etraves">
+  <div class="page-header">
+    <div class="page-header-bg"><img src="images/etrave-cao.jpg" alt="Étraves"></div>
+    <p class="page-header-tag">Catamaran · Étape 01</p>
+    <h1>Les Étraves</h1>
+  </div>
+  <div class="content">
+    <button class="back-btn" onclick="showPage('projets')">← Retour aux projets</button>
+    <div class="detail-content">
+      <p>La modification des étraves constituait le dossier le plus important de la rénovation. L'objectif était de les couper en « inversé », ce qui permet une meilleure pénétration dans l'eau et limite l'enfournement dans la vague.</p>
+      <p>La difficulté majeure à laquelle j'ai été confronté concernait la symétrie entre les deux coques. Comment assurer une symétrie parfaite ? J'ai donc dû, dès le tronçonnage des anciennes étraves, faire preuve d'une grande précision en traçant des repères sur les coques et en prenant rigoureusement les mêmes cotes sur chacune d'elles.</p>
+      <img src="images/etraves-detail.jpg" alt="Mousse Airex sur étraves">
+      <p>Il a ensuite fallu créer et poncer des pièces de mousse en Airex à la forme souhaitée, puis les coller à la résine époxy sur l'étrave afin de commencer à obtenir la forme finale.</p>
+      <img src="images/etraves-mousse.jpg" alt="Détail étraves">
+      <p>La dernière grande étape, visant à reconsolider la structure, a consisté à restrater l'étrave de fibre de verre et de résine époxy. J'ai réalisé la stratification au contact sous vide. Une finition au mastic polyester a ensuite été réalisée.</p>
+      <img src="images/etrave-vide.jpg" alt="Description">
+    </div>
+  </div>
+  <footer><span>© 2025 Thibault Angoulvant</span><div class="footer-links"><a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a><a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a><a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a></div></footer>
+</div>
+
+<!-- ══ DETAIL: MÂT ══ -->
+<div class="page" id="page-detail-mat">
+  <div class="page-header">
+    <div class="page-header-bg"><img src="images/cata-mat.jpg" alt="Mât"></div>
+    <p class="page-header-tag">Catamaran · Étape 02</p>
+    <h1>Le Mât</h1>
+  </div>
+  <div class="content">
+    <button class="back-btn" onclick="showPage('projets')">← Retour aux projets</button>
+    <div class="detail-content">
+      <p>Le mât a été une partie du projet particulièrement intéressante à travailler. Ce mât n'était pas initialement adapté à la puissance du bateau ; il a donc fallu réaliser une étude des efforts extérieurs afin d'estimer les contraintes et sollicitations subies par le mât.</p>
+      <p>En appliquant un coefficient de sécurité élevé, les contraintes calculées restaient proches de celles d'un mât adapté à ce type de bateau. J'ai donc décidé de le renforcer avec deux plis d'UD carbone 300 g disposés sur toute la longueur du mât.</p>
+      <img src="images/mat-composite.jpg" alt="Stratification mât">
+      <p>Ce travail m'a permis de mettre en pratique mes compétences théoriques ainsi que mes compétences techniques en matériaux composites, ce qui rend ce projet particulièrement formateur et intéressant.</p>
+      <p>J'ai effectué la stratification au contact et appliqué une pression sur les tissus à l'aide d'un film plastique, permettant de les maintenir correctement plaqués contre le mât. La mise en œuvre d'un vide classique aurait été disproportionnée et aurait nécessité de mettre le mât à nu.</p>
+    </div>
+  </div>
+  <footer><span>© 2025 Thibault Angoulvant</span><div class="footer-links"><a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a><a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a><a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a></div></footer>
+</div>
+
+<!-- ══ DETAIL: CAGES ══ -->
+<div class="page" id="page-detail-cages">
+  <div class="page-header">
+    <div class="page-header-bg"><img src="images/etrave-cao.jpg" alt="Cages safran"></div>
+    <p class="page-header-tag">Catamaran · Étape 03</p>
+    <h1>Les Cages de Safran</h1>
+  </div>
+  <div class="content">
+    <button class="back-btn" onclick="showPage('projets')">← Retour aux projets</button>
+    <div class="detail-content">
+      <p>La cage de safran est la pièce qui fait la liaison entre le safran et le bateau. Ce type de cage joue un rôle de pivot autour d'un axe vertical et un rôle de glissière avec le safran de type sabre.</p>
+      <p>Les cages de safran avaient déjà été produites, mais il a fallu les renforcer au niveau de l'arrière pour assurer leur solidité, de plus réaliser les perçages des deux femelots avec une contrainte de coaxialité afin de faire passer l'aiguilleau.</p>
+      <img src="images/cages-safran.jpg" alt="Cages de safran">
+      <p>Ensuite, il a fallu assembler le tube de la barre et la cage de safran. Les deux principaux problèmes ont été de positionner le tube de la barre de manière identique sur les deux cages et de coller le tube rapidement, car la mise en position n'était pas isostatique.</p>
+      <p>Une fois ces problèmes résolus, la stratification restait délicate, car il faisait très chaud, ce qui entraînait une polymérisation rapide de la résine, et la disposition des tissus n'était pas simple.</p>
+    </div>
+  </div>
+  <footer><span>© 2025 Thibault Angoulvant</span><div class="footer-links"><a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a><a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a><a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a></div></footer>
+</div>
+
+<!-- ══ DETAIL: PEINTURE ══ -->
+<div class="page" id="page-detail-peinture">
+  <div class="page-header">
+    <div class="page-header-bg"><img src="images/cata-peinture.jpg" alt="Peinture"></div>
+    <p class="page-header-tag">Catamaran · Étape 04</p>
+    <h1>La Peinture</h1>
+  </div>
+  <div class="content">
+    <button class="back-btn" onclick="showPage('projets')">← Retour aux projets</button>
+    <div class="detail-content">
+      <p>Le procédé utilisé a consisté à peindre les coques et le mât avec une peinture primaire, puis une laque appliquée au pistolet, couramment utilisée dans les chantiers navals.</p>
+      <p>C'était ma première expérience à la gâchette, et ce procédé est très technique car il nécessite beaucoup d'application pour éviter coulures et erreurs. Il s'agit d'une étape longue, qui a duré plus de trois heures consécutives.</p>
+      <img src="images/cata-peinture.jpg" alt="Peinture catamaran">
+    </div>
+  </div>
+  <footer><span>© 2025 Thibault Angoulvant</span><div class="footer-links"><a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a><a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a><a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a></div></footer>
+</div>
+
+<!-- ══ DETAIL: FOIL ══ -->
+<div class="page" id="page-detail-foil">
+  <div class="page-header">
+    <div class="page-header-bg"><img src="images/stage-composite.jpg" alt="Foil"></div>
+    <p class="page-header-tag">Projet IUT · BUT 2</p>
+    <h1>Aile avant GONG TRAIL XXL</h1>
+  </div>
+  <div class="content">
+    <button class="back-btn" onclick="showPage('projets')">← Retour aux projets</button>
+    <div class="detail-content">
+      <h3>Scan et CAO</h3>
+      <p>Le projet a débuté par un scan 3D de l'aile avant à l'aide d'un bras FARO Quantum M afin d'obtenir un nuage de points précis, importé dans CATIA pour la reconstruction géométrique et la conception du moule.</p>
+      <p>Dans l'atelier Generative Shape Design, le profil de l'aile a été reconstitué à partir d'une section extraite au niveau de l'épaisseur maximale. Deux sections positionnées aux extrémités ont ensuite été reliées par des courbes guides afin de générer une surface multi-sections représentant une demi-aile. Le bord de fuite et le bout d'aile ont été fermés par des surfaces adaptées, puis une symétrie a permis d'obtenir l'aile complète.</p>
+      <p>La CAO de l'aile a été réalisée en intégralité dans l'atelier Generative Shape Design — le domaine surfacique a été pour nous une nouvelle façon de concevoir sur CATIA qu'il a fallu prendre en main et maîtriser.</p>
+      <img src="images/stage-composite.jpg" alt="Usinage moule foil">
+      <h3>Usinage des moules</h3>
+      <p>Pour cette étape, il a été nécessaire de prendre en main un nouveau logiciel : Mastercam. Ce logiciel permet de définir les phases d'usinage d'une pièce et de générer les programmes destinés aux machines-outils. Nous avons commencé par l'usinage d'une pièce test afin de valider les procédés d'usinage et de fabrication du moule.</p>
+      <p>La solution retenue a consisté à usiner directement le moule en ébauche puis en finition, afin d'obtenir une surface la plus propre possible. Une résine polyester non chargée a ensuite été appliquée, suivie d'un ponçage du fond du moule.</p>
+      <div class="detail-photos">
+        <img src="images/trib-am.jpg" alt="Stratification foil">
+        <img src="images/skimboard.jpg" alt="Infusion">
+      </div>
+      <h3>Stratification et drapage</h3>
+      <p>La stratification s'est déroulée en plusieurs étapes. Tout d'abord les deux demi-coques ont été faites indépendamment au contact sous-vide. Ensuite nous avons placé les parties d'âme en polystyrène et avons comblé de résine chargée pour réaliser le collage des deux demi-coques.</p>
+    </div>
+  </div>
+  <footer><span>© 2025 Thibault Angoulvant</span><div class="footer-links"><a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a><a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a><a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a></div></footer>
+</div>
+
+<!-- ══ DETAIL: SKIMBOARD ══ -->
+<div class="page" id="page-detail-skimboard">
+  <div class="page-header">
+    <div class="page-header-bg"><img src="images/skimboard.jpg" alt="Skimboard"></div>
+    <p class="page-header-tag">Projet IUT · BUT 1</p>
+    <h1>Planche de Skimboard</h1>
+  </div>
+  <div class="content">
+    <button class="back-btn" onclick="showPage('projets')">← Retour aux projets</button>
+    <div class="detail-content">
+      <h3>L'infusion sous-vide</h3>
+      <p>L'âme en mousse a été réalisée en amont du TP. L'objectif de ce TP était d'apprendre et de mettre en pratique le procédé d'infusion sous vide. L'ayant déjà pratiqué plus tôt dans l'année lors de mon stage, cela m'a permis d'avoir une vision différente du procédé.</p>
+      <img src="images/skimboard.jpg" alt="Infusion sous vide skimboard">
+      <p>Certaines méthodes de mise en œuvre, notamment la réalisation des pinces, différaient, mais le résultat final restait identique. Les pinces se positionnent à chaque changement de forme ou d'épaisseur pour que la bâche puisse se plaquer de la meilleure des manières sur la pièce composite.</p>
+      <p>L'infusion sous vide est un procédé complexe à mettre en œuvre et relativement peu écologique en raison de l'utilisation de nombreux consommables (bâche à vide, tissu de délaminage, etc.). En revanche, il présente un grand intérêt en termes de rapport fibre/résine, permettant d'obtenir des pièces plus légères et de meilleure qualité mécanique.</p>
+    </div>
+  </div>
+  <footer><span>© 2025 Thibault Angoulvant</span><div class="footer-links"><a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a><a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a><a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a></div></footer>
+</div>
+
+<!-- ══ DETAIL: VOILE ══ -->
+<div class="page" id="page-detail-voile">
+  <div class="page-header">
+    <div class="page-header-bg"><img src="images/hero-voile.jpg" alt="Voile"></div>
+    <p class="page-header-tag">Centre d'intérêt</p>
+    <h1>La Voile</h1>
+  </div>
+  <div class="content">
+    <button class="back-btn" onclick="showPage('interets')">← Retour aux centres d'intérêts</button>
+    <div class="detail-content">
+      <p>La voile est au centre de mes passions. J'ai commencé à naviguer très jeune lors de croisières familiales, pendant près de cinq ans, sur l'un des premiers Class40 de course-croisière, le Sabrosa 40 mk1.</p>
+      <p>J'ai ensuite navigué en croisière sur des voiliers de plaisance et réalisé quelques navigations de type convoyage sur des Class40 (n°139 et n°157).</p>
+      <div class="detail-photos">
+        <img src="images/carbon_edited.jpg" alt="Voile croisière">
+        <img src="images/hero-voile.jpg" alt="Voile coucher de soleil">
+      </div>
+      <p>Depuis cinq ans, je navigue principalement sur des petits supports tels que les dériveurs et les catamarans.</p>
+      <p>Je pratique la voile depuis l'enfance et souhaite exercer professionnellement dans ce milieu, plus précisément dans le domaine de la course au large, qui est celui qui m'a toujours fait rêver.</p>
+    </div>
+  </div>
+  <footer><span>© 2025 Thibault Angoulvant</span><div class="footer-links"><a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a><a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a><a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a></div></footer>
+</div>
+
+<!-- ══ DETAIL: BASKET ══ -->
+<div class="page" id="page-detail-basket">
+  <div class="page-header">
+    <div class="page-header-bg"><img src="images/basket.jpg" alt="Basketball"></div>
+    <p class="page-header-tag">Centre d'intérêt</p>
+    <h1>Le Basketball</h1>
+  </div>
+  <div class="content">
+    <button class="back-btn" onclick="showPage('interets')">← Retour aux centres d'intérêts</button>
+    <div class="detail-content">
+      <p>Je pratique le basket-ball depuis une dizaine d'années. Évoluant aujourd'hui en pré-nationale senior, j'ai d'abord commencé dans les catégories jeunes et en divisions départementales.</p>
+      <p>Au-delà de l'aspect sportif, de l'esprit de compétition et du dépassement de soi que demandent les entraînements, ce sport m'a permis de faire de nombreuses rencontres. Être licencié dans un club de basket implique également de s'investir dans la vie du club à travers des tâches bénévoles telles que l'arbitrage de matchs ou le coaching d'équipes.</p>
+      <div class="detail-photos">
+        <img src="images/basket.jpg" alt="Match basket">
+        <img src="images/basket-match.jpg" alt="Basket équipe">
+      </div>
+      <p>Ces différentes responsabilités m'ont permis de développer de fortes compétences en travail d'équipe, aussi bien sur le terrain que dans l'organisation, ainsi que des qualités de leadership et de management.</p>
+    </div>
+  </div>
+  <footer><span>© 2025 Thibault Angoulvant</span><div class="footer-links"><a href="https://www.linkedin.com/in/thibault-angoulvant/" target="_blank">LinkedIn</a><a href="https://www.facebook.com/thibault.angoulvant.3/" target="_blank">Facebook</a><a href="https://www.instagram.com/thibault.aglv" target="_blank">Instagram</a></div></footer>
+</div>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  // Highlight parent nav for sub-pages
+  var navId = id;
+  if (id.startsWith('detail-etraves') || id.startsWith('detail-mat') || id.startsWith('detail-cages') || id.startsWith('detail-peinture') || id.startsWith('detail-foil') || id.startsWith('detail-skimboard')) navId = 'projets';
+  if (id.startsWith('detail-voile') || id.startsWith('detail-basket')) navId = 'interets';
+  var navEl = document.getElementById('nav-' + navId);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
